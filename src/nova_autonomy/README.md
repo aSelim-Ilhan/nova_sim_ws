@@ -1,18 +1,18 @@
 # nova_autonomy
 
-Bu paket NOVA AUV'un otonom navigasyon ve görev planlama kodları için ayrılmıştır.
+This package is reserved for the NOVA AUV's autonomous navigation and mission planning code.
 
-## Planlanan Modüller
+## Planned Modules
 
-| Modül | Açıklama | Subscribes | Publishes |
+| Module | Description | Subscribes | Publishes |
 |-------|----------|-----------|----------|
-| `depth_controller` | Derinlik PID kontrolü | `/pressure/data`, `/imu/data` | `/cmd_vel` |
-| `heading_controller` | Yaw PID kontrolü | `/imu/data` | `/cmd_vel` |
-| `waypoint_navigator` | Hedef nokta navigasyonu | `/odom` | `/cmd_vel` |
-| `mission_planner` | Görev sıralama | — | waypoint hedefleri |
-| `ekf_node` | Konum tahmini (EKF) | `/imu/data`, `/dvl/data` | `/odom` |
+| `depth_controller` | Depth PID control | `/pressure/data`, `/imu/data` | `/cmd_vel` |
+| `heading_controller` | Yaw PID control | `/imu/data` | `/cmd_vel` |
+| `waypoint_navigator` | Waypoint navigation | `/odom` | `/cmd_vel` |
+| `mission_planner` | Mission sequencing | — | waypoint goals |
+| `ekf_node` | Pose estimation (EKF) | `/imu/data`, `/dvl/data` | `/odom` |
 
-## Kontrol Pipeline
+## Control Pipeline
 
 ```
 mission_planner
@@ -27,14 +27,14 @@ mission_planner
     /thrusters/commands → STM32
 ```
 
-## Nasıl Başlanır
+## Getting Started
 
-1. Bu pakete yeni node ekle
-2. `nova_bringup/launch/simulation.launch.py` içine node'u dahil et
-3. Simülasyonda test et: `ros2 launch nova_bringup simulation.launch.py`
+1. Add a new node to this package
+2. Include the node in `nova_bringup/launch/simulation.launch.py`
+3. Test it in simulation: `ros2 launch nova_bringup simulation.launch.py`
 
-## Önerilen Yaklaşım
+## Suggested Approach
 
-- **Faz 1:** Derinlik + yaw PID ile basit waypoint navigasyonu
-- **Faz 2:** EKF ile DVL + IMU füzyonu, daha hassas konum tahmini
-- **Faz 3:** Nav2 entegrasyonu, tam otonom görev
+- **Phase 1:** Simple waypoint navigation with depth + yaw PID
+- **Phase 2:** DVL + IMU fusion with an EKF for more accurate pose estimation
+- **Phase 3:** Nav2 integration, fully autonomous missions

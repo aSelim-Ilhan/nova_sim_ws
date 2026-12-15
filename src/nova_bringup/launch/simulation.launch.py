@@ -21,7 +21,7 @@ def generate_launch_description():
         value_type=str
     )
 
-    # Gazebo'ya mesh path'ini bildir
+    # Tell Gazebo where to find the mesh files
     gazebo_model_path = SetEnvironmentVariable(
         'GAZEBO_MODEL_PATH',
         os.path.join(desc_pkg, '..') + ':' +
@@ -33,7 +33,7 @@ def generate_launch_description():
         os.environ.get('GAZEBO_RESOURCE_PATH', '')
     )
 
-    # Gazebo Classic başlat
+    # Start Gazebo Classic
     gazebo = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(gazebo_ros_pkg, 'launch', 'gazebo.launch.py')
@@ -41,7 +41,7 @@ def generate_launch_description():
         launch_arguments={'world': world_file, 'verbose': 'false'}.items(),
     )
 
-    # Robot modelini Gazebo'ya spawn et
+    # Spawn the robot model in Gazebo
     spawn = Node(
         package='gazebo_ros',
         executable='spawn_entity.py',

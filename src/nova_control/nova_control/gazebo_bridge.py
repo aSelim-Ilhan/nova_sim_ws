@@ -1,6 +1,6 @@
 """
 Gazebo Classic bridge: /control/wrench_cmd → /nova/body_wrench topic
-libgazebo_ros_force.so plugin bu topic'i dinleyip base_link'e uygular.
+The libgazebo_ros_force.so plugin listens to this topic and applies it to base_link.
 """
 import rclpy
 from rclpy.node import Node
@@ -14,7 +14,7 @@ class GazeboBridge(Node):
             Wrench, '/control/wrench_cmd', self._cb, 10)
         self._pub = self.create_publisher(
             Wrench, '/nova/gazebo_ros_force', 10)
-        self.get_logger().info('Gazebo bridge hazır → /nova/gazebo_ros_force')
+        self.get_logger().info('Gazebo bridge ready → /nova/gazebo_ros_force')
 
     def _cb(self, msg: Wrench):
         self._pub.publish(msg)

@@ -1,50 +1,50 @@
-# NOVA AUV — Sualtı Araç Simülasyon Platformu
+# NOVA AUV — Underwater Vehicle Simulation Platform
 
 **ROS2 Humble · Gazebo Classic · Ubuntu 22.04**  
-**6-DoF · 8 Thruster · BlueRobotics T200**
+**6-DoF · 8 Thrusters · BlueRobotics T200**
 
 ---
 
-## Görseller
+## Screenshots
 
-| RViz — Robot Modeli | RViz — TF Ağacı |
+| RViz — Robot Model | RViz — TF Tree |
 |:-------------------:|:---------------:|
 | ![RViz Robot](docs/rviz_robot.png) | ![RViz TF](docs/rviz_tf.png) |
 
-| RViz — TF Çerçeveleri | Gazebo — Sualtı Simülasyonu |
+| RViz — TF Frames | Gazebo — Underwater Simulation |
 |:---------------------:|:---------------------------:|
 | ![TF Frames](docs/rviz_tf_only.png) | ![Gazebo](docs/gazebo_sim.png) |
 
 ---
 
-## İçindekiler
+## Contents
 
-- [Proje Hakkında](#proje-hakkında)
-- [Sistem Mimarisi](#sistem-mimarisi)
-- [TF Ağacı](#tf-ağacı)
-- [ROS2 Topic Haritası](#ros2-topic-haritası)
-- [Araç Özellikleri](#araç-özellikleri)
-- [Thruster Konfigürasyonu](#thruster-konfigürasyonu)
-- [Kurulum](#kurulum)
-- [Kullanım](#kullanım)
-- [Paket Yapısı](#paket-yapısı)
-
----
-
-## Proje Hakkında
-
-NOVA, Gazebo Classic tabanlı fizik simülasyonunda çalışan 8 thruster'lı, 6-DoF otonom sualtı aracı (AUV) platformudur.
-
-**Temel özellikler:**
-- Kuadratik hidrodinamik sürükleme (gerçekçi su direnci modellemesi)
-- 6×8 Thrust Allocation Matrix (TAM) ile tersinir thruster çözümü
-- Derinlik / başlık / ilerleme için PID kontrolcü
-- Klavye ile 6-DoF manuel kontrol
-- Modüler paket yapısı (sensör ve otonom katmanlar genişletilebilir)
+- [About the Project](#about-the-project)
+- [System Architecture](#system-architecture)
+- [TF Tree](#tf-tree)
+- [ROS2 Topic Map](#ros2-topic-map)
+- [Vehicle Specifications](#vehicle-specifications)
+- [Thruster Configuration](#thruster-configuration)
+- [Installation](#installation)
+- [Usage](#usage)
+- [Package Structure](#package-structure)
 
 ---
 
-## Sistem Mimarisi
+## About the Project
+
+NOVA is an 8-thruster, 6-DoF autonomous underwater vehicle (AUV) platform that runs in a physics simulation based on Gazebo Classic.
+
+**Key features:**
+- Quadratic hydrodynamic drag (realistic water resistance model)
+- Invertible thruster solution using a 6×8 Thrust Allocation Matrix (TAM)
+- PID controllers for depth / heading / surge
+- Manual 6-DoF control from the keyboard
+- Modular package structure (sensor and autonomy layers can be extended)
+
+---
+
+## System Architecture
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
@@ -52,7 +52,7 @@ NOVA, Gazebo Classic tabanlı fizik simülasyonunda çalışan 8 thruster'lı, 6
 │                                                                 │
 │  ┌────────────┐    ┌──────────────────┐    ┌─────────────────┐ │
 │  │  teleop.py │    │  pid_controller  │    │  nova_autonomy  │ │
-│  │  (klavye)  │    │  (derinlik/başlık│    │  (gelecek faz)  │ │
+│  │ (keyboard) │    │ (depth/heading)  │    │  (future phase) │ │
 │  └─────┬──────┘    └────────┬─────────┘    └────────┬────────┘ │
 │        │                    │                        │          │
 │        └────────────────────┴────────────────────────┘          │
@@ -66,7 +66,7 @@ NOVA, Gazebo Classic tabanlı fizik simülasyonunda çalışan 8 thruster'lı, 6
 │                      ▼             ▼                            │
 │            thruster_allocator  hydrodynamics                   │
 │                      │             │                            │
-│              /thrusters/commands   │  (sürükleme hesaplama)    │
+│              /thrusters/commands   │  (drag computation)       │
 │                                    ▼                            │
 │                             gazebo_bridge                       │
 │                                    │                            │
@@ -84,55 +84,55 @@ NOVA, Gazebo Classic tabanlı fizik simülasyonunda çalışan 8 thruster'lı, 6
 
 ---
 
-## TF Ağacı
+## TF Tree
 
 ```
 world
- └── base_link          (robot_state_publisher — URDF'den)
-      ├── thruster_1_link    (ön sağ yatay  — +45°)
-      ├── thruster_2_link    (ön sol yatay  — +135°)
-      ├── thruster_3_link    (arka sol yatay — +45°)
-      ├── thruster_4_link    (arka sağ yatay — -45°)
-      ├── thruster_5_link    (ön sağ dikey)
-      ├── thruster_6_link    (ön sol dikey)
-      ├── thruster_7_link    (arka sağ dikey)
-      └── thruster_8_link    (arka sol dikey)
+ └── base_link          (robot_state_publisher — from the URDF)
+      ├── thruster_1_link    (front right horizontal — +45°)
+      ├── thruster_2_link    (front left horizontal  — +135°)
+      ├── thruster_3_link    (rear left horizontal   — +45°)
+      ├── thruster_4_link    (rear right horizontal  — -45°)
+      ├── thruster_5_link    (front right vertical)
+      ├── thruster_6_link    (front left vertical)
+      ├── thruster_7_link    (rear right vertical)
+      └── thruster_8_link    (rear left vertical)
 ```
 
-> Canlı TF görüntülemek için: `ros2 run tf2_tools view_frames`
+> To view the live TF tree: `ros2 run tf2_tools view_frames`
 
 ---
 
-## ROS2 Topic Haritası
+## ROS2 Topic Map
 
 ```
-Kullanıcı / Otonom Node
+User / Autonomy node
   └─► /cmd_vel  (Twist)
            │
            ▼
-  cmd_vel_to_wrench  (20 N·s/m · lineer, 3 N·m·s/rad · açısal)
+  cmd_vel_to_wrench  (20 N·s/m · linear, 3 N·m·s/rad · angular)
            │
            └─► /control/wrench_cmd  (Wrench)
                     ├──────────────────────────────────────────────┐
                     ▼                                              ▼
           thruster_allocator                               hydrodynamics
-          6×8 TAM psödo-tersi                      ρ·Cd·A·v·|v| sürükleme
+          6×8 TAM pseudo-inverse                  ρ·Cd·A·v·|v| drag
                     │                                              │
                     ▼                                              ▼
-          /thrusters/commands                       /nova/drag_wrench (tanı)
+          /thrusters/commands                   /nova/drag_wrench (diagnostic)
           (8× PWM, 1100-1900 μs)                              +
                                                    /nova/gazebo_ros_force
                                                               │
                     gazebo_bridge ◄────────────────────────────┘
                            │
-                           └─► /nova/gazebo_ros_force ──► Gazebo fizik motoru
+                           └─► /nova/gazebo_ros_force ──► Gazebo physics engine
 
-Sensörler (gelecek faz):
+Sensors (future phase):
   /pressure/data   (PressureData) ──► pid_controller
   /dvl/data        (DvlData)      ──► pid_controller
-  /imu/data        (ImuData)      ──► pid_controller + otonom
+  /imu/data        (ImuData)      ──► pid_controller + autonomy
 
-Setpoint:
+Setpoints:
   /setpoint/depth   (Float64) ──► pid_controller
   /setpoint/heading (Float64) ──► pid_controller
   /setpoint/surge   (Float64) ──► pid_controller
@@ -140,98 +140,98 @@ Setpoint:
 
 ---
 
-## Araç Özellikleri
+## Vehicle Specifications
 
-### Mekanik
+### Mechanical
 
-| Parametre | Değer |
+| Parameter | Value |
 |-----------|-------|
-| Uzunluk (X) | ~0.47 m |
-| Genişlik (Y) | 0.625 m |
-| Yükseklik (Z) | 0.35 m |
-| Kütle | 15 kg |
-| Yüzdürme | Nötr (yerçekimi = 0) |
+| Length (X) | ~0.47 m |
+| Width (Y) | 0.625 m |
+| Height (Z) | 0.35 m |
+| Mass | 15 kg |
+| Buoyancy | Neutral (gravity = 0) |
 
-### Atalet Tensörü
+### Inertia Tensor
 
-| Eksen | Değer |
+| Axis | Value |
 |-------|-------|
-| Ixx (Yalpa) | 0.466 kg·m² |
-| Iyy (Yunuslama) | 0.801 kg·m² |
-| Izz (Sapma) | 0.641 kg·m² |
+| Ixx (Roll) | 0.466 kg·m² |
+| Iyy (Pitch) | 0.801 kg·m² |
+| Izz (Yaw) | 0.641 kg·m² |
 
-### Hidrodinamik Sürükleme
+### Hydrodynamic Drag
 
-Kuadratik model: `F_drag = -0.5 · ρ · Cd · A · v · |v|`  
-Su yoğunluğu (tuzlu su): **ρ = 1025 kg/m³**
+Quadratic model: `F_drag = -0.5 · ρ · Cd · A · v · |v|`  
+Water density (salt water): **ρ = 1025 kg/m³**
 
-| Eksen | Cd × A | Yorum |
+| Axis | Cd × A | Comment |
 |-------|--------|-------|
-| İleri (X) | 0.0175 m² | Aerodinamik gövde, düşük direnç |
-| Yan (Y) | 0.175 m² | Yan profil, yüksek direnç |
-| Düşey (Z) | 0.250 m² | Üst/alt profil, en yüksek direnç |
-| Yalpa (Rx) | 0.012 | Dönüşel sönümleme |
-| Yunuslama (Ry) | 0.018 | Dönüşel sönümleme |
-| Sapma (Rz) | 0.018 | Dönüşel sönümleme |
+| Surge (X) | 0.0175 m² | Streamlined hull, low drag |
+| Sway (Y) | 0.175 m² | Side profile, high drag |
+| Heave (Z) | 0.250 m² | Top/bottom profile, highest drag |
+| Roll (Rx) | 0.012 | Rotational damping |
+| Pitch (Ry) | 0.018 | Rotational damping |
+| Yaw (Rz) | 0.018 | Rotational damping |
 
-### PID Kontrolcü Parametreleri
+### PID Controller Parameters
 
-| Kontrolcü | Kp | Ki | Kd | Frekans |
+| Controller | Kp | Ki | Kd | Rate |
 |-----------|----|----|-----|---------|
-| Derinlik (Z) | 20.0 | 0.1 | 5.0 | 50 Hz |
-| Başlık (Yaw) | 15.0 | 0.05 | 3.0 | 50 Hz |
-| İlerleme (X) | 10.0 | 0.0 | 2.0 | 50 Hz |
+| Depth (Z) | 20.0 | 0.1 | 5.0 | 50 Hz |
+| Heading (Yaw) | 15.0 | 0.05 | 3.0 | 50 Hz |
+| Surge (X) | 10.0 | 0.0 | 2.0 | 50 Hz |
 
 ---
 
-## Thruster Konfigürasyonu
+## Thruster Configuration
 
 8× **BlueRobotics T200** — Max ±40 N, PWM: 1100–1900 μs
 
 ```
-Üstten görünüm (yatay thruster'lar):
+Top view (horizontal thrusters):
 
-          ► (İleri)
+          ► (Forward)
        T2 ╲       ╱ T1
           ╲     ╱
     ┌──────╲───╱──────┐
     │       ╲ ╱       │
-    │        X        │  ← gövde merkezi
+    │        X        │  ← hull center
     │       ╱ ╲       │
     └──────╱───╲──────┘
        T3 ╱       ╲ T4
-          ► (İleri, 45° yönlü)
+          ► (Forward, angled 45°)
 
-Yan görünüm (dikey thruster'lar):
-  T5 (ön sağ) ↕   T6 (ön sol) ↕
-  T7 (arka sağ) ↕  T8 (arka sol) ↕
+Side view (vertical thrusters):
+  T5 (front right) ↕   T6 (front left) ↕
+  T7 (rear right) ↕    T8 (rear left) ↕
 ```
 
-### Thruster Pozisyonları (base_link'e göre)
+### Thruster Positions (relative to base_link)
 
-**Yatay (Surge / Sway / Yaw):**
+**Horizontal (Surge / Sway / Yaw):**
 
-| Thruster | Pozisyon (x, y, z) m | Yaw açısı | Rol |
+| Thruster | Position (x, y, z) m | Yaw angle | Role |
 |----------|----------------------|-----------|-----|
-| T1 | (0.220, −0.150, −0.025) | −135° | Ön sağ |
-| T2 | (0.220, +0.150, −0.025) | +135° | Ön sol |
-| T3 | (−0.220, +0.150, −0.025) | +45° | Arka sol |
-| T4 | (−0.220, −0.150, −0.025) | −45° | Arka sağ |
+| T1 | (0.220, −0.150, −0.025) | −135° | Front right |
+| T2 | (0.220, +0.150, −0.025) | +135° | Front left |
+| T3 | (−0.220, +0.150, −0.025) | +45° | Rear left |
+| T4 | (−0.220, −0.150, −0.025) | −45° | Rear right |
 
-**Dikey (Heave / Roll / Pitch):**
+**Vertical (Heave / Roll / Pitch):**
 
-| Thruster | Pozisyon (x, y, z) m | Pitch açısı | Rol |
+| Thruster | Position (x, y, z) m | Pitch angle | Role |
 |----------|----------------------|-------------|-----|
-| T5 | (0.100, −0.180, +0.035) | +90° | Ön sağ |
-| T6 | (0.100, +0.180, +0.035) | +90° | Ön sol |
-| T7 | (−0.100, −0.180, +0.035) | +90° | Arka sağ |
-| T8 | (−0.100, +0.180, +0.035) | +90° | Arka sol |
+| T5 | (0.100, −0.180, +0.035) | +90° | Front right |
+| T6 | (0.100, +0.180, +0.035) | +90° | Front left |
+| T7 | (−0.100, −0.180, +0.035) | +90° | Rear right |
+| T8 | (−0.100, +0.180, +0.035) | +90° | Rear left |
 
 ---
 
-## Kurulum
+## Installation
 
-### Bağımlılıklar
+### Dependencies
 
 ```bash
 sudo apt install \
@@ -255,112 +255,112 @@ source install/setup.bash
 
 ---
 
-## Kullanım
+## Usage
 
-### Tam Simülasyon (Gazebo + RViz + Kontrol)
+### Full Simulation (Gazebo + RViz + Control)
 
 ```bash
 ros2 launch nova_bringup simulation.launch.py
 ```
 
-Gazebo (sualtı ortamı) ve RViz (robot modeli + TF) açılır. Tüm kontrol node'ları otomatik başlar.
+This opens Gazebo (underwater environment) and RViz (robot model + TF). All control nodes start automatically.
 
-### Manuel Kontrol (Teleop)
+### Manual Control (Teleop)
 
 ```bash
-# Ayrı bir terminalde:
+# In a separate terminal:
 ros2 run nova_control teleop
 ```
 
-| Tuş | Hareket |
+| Key | Motion |
 |-----|---------|
-| `W` / `S` | İleri / Geri (Surge) |
-| `A` / `D` | Sol / Sağ (Sway) |
-| `Q` / `E` | Sapma sol / sağ (Yaw) |
-| `Y` / `H` | Yukarı / Aşağı (Heave) |
-| `T` / `G` | Hız artır / azalt |
-| `Space` | Dur |
+| `W` / `S` | Forward / Backward (Surge) |
+| `A` / `D` | Left / Right (Sway) |
+| `Q` / `E` | Yaw left / right (Yaw) |
+| `Y` / `H` | Up / Down (Heave) |
+| `T` / `G` | Increase / decrease speed |
+| `Space` | Stop |
 
-### Sadece Robot Modeli (Gazebo'suz)
+### Robot Model Only (without Gazebo)
 
 ```bash
 ros2 launch nova_description display.launch.py
 ```
 
-### Sistemi Doğrulama
+### Verifying the System
 
 ```bash
-# Çalışan node'lar
+# Running nodes
 ros2 node list
 
-# Thruster PWM çıkışını izle
+# Watch the thruster PWM output
 ros2 topic echo /thrusters/commands
 
-# Wrench komutunu izle
+# Watch the wrench command
 ros2 topic echo /control/wrench_cmd
 
-# TF ağacını görüntüle
+# View the TF tree
 ros2 run tf2_tools view_frames
 ```
 
 ---
 
-## Paket Yapısı
+## Package Structure
 
 ```
 nova_sim_ws/
 ├── docs/
-│   ├── gazebo_sim.png         # Gazebo sualtı simülasyon ekran görüntüsü
-│   ├── rviz_robot.png         # RViz robot modeli
+│   ├── gazebo_sim.png         # Gazebo underwater simulation screenshot
+│   ├── rviz_robot.png         # RViz robot model
 │   ├── rviz_tf.png            # RViz TF + robot
-│   └── rviz_tf_only.png       # RViz sadece TF çerçeveleri
+│   └── rviz_tf_only.png       # RViz TF frames only
 │
 └── src/
-    ├── nova_msgs/             # Özel mesaj tipleri
+    ├── nova_msgs/             # Custom message types
     │   └── msg/
-    │       ├── ThrusterCommand.msg   # 8× PWM değeri (1100-1900 μs)
-    │       ├── DvlData.msg           # DVL hız + geçerlilik + irtifa
-    │       ├── PressureData.msg      # Basınç sensörü (derinlik m, Pa)
-    │       └── ImuData.msg           # IMU (quaternion, açısal hız, ivme)
+    │       ├── ThrusterCommand.msg   # 8× PWM values (1100-1900 μs)
+    │       ├── DvlData.msg           # DVL velocity + validity + altitude
+    │       ├── PressureData.msg      # Pressure sensor (depth in m, Pa)
+    │       └── ImuData.msg           # IMU (quaternion, angular velocity, acceleration)
     │
-    ├── nova_description/      # Robot tanımı
+    ├── nova_description/      # Robot description
     │   ├── urdf/
-    │   │   ├── nova.urdf.xacro       # Ana URDF (8 thruster + gövde)
-    │   │   └── nova.gazebo.xacro     # Gazebo fizik plugin'leri
-    │   ├── meshes/nova26.stl         # AUV gövde 3D modeli
-    │   ├── worlds/underwater.world   # Gazebo sualtı dünyası
-    │   ├── rviz/nova.rviz            # RViz yapılandırması
-    │   └── launch/display.launch.py  # Sadece RViz
+    │   │   ├── nova.urdf.xacro       # Main URDF (8 thrusters + hull)
+    │   │   └── nova.gazebo.xacro     # Gazebo physics plugins
+    │   ├── meshes/nova26.stl         # AUV hull 3D model
+    │   ├── worlds/underwater.world   # Gazebo underwater world
+    │   ├── rviz/nova.rviz            # RViz configuration
+    │   └── launch/display.launch.py  # RViz only
     │
-    ├── nova_control/          # Kontrol algoritmaları
+    ├── nova_control/          # Control algorithms
     │   └── nova_control/
-    │       ├── thruster_allocator.py  # 6×8 TAM → PWM çözümü
-    │       ├── cmd_vel_to_wrench.py   # Twist → Wrench dönüşümü
-    │       ├── hydrodynamics.py       # Kuadratik sürükleme simülasyonu
-    │       ├── gazebo_bridge.py       # Wrench → Gazebo plugin köprüsü
-    │       ├── pid_controller.py      # Derinlik/başlık/ilerleme PID
-    │       └── teleop.py              # Klavye ile 6-DoF kontrol
+    │       ├── thruster_allocator.py  # 6×8 TAM → PWM solution
+    │       ├── cmd_vel_to_wrench.py   # Twist → Wrench conversion
+    │       ├── hydrodynamics.py       # Quadratic drag simulation
+    │       ├── gazebo_bridge.py       # Wrench → Gazebo plugin bridge
+    │       ├── pid_controller.py      # Depth/heading/surge PID
+    │       └── teleop.py              # 6-DoF keyboard control
     │
-    ├── nova_bringup/          # Launch dosyaları
+    ├── nova_bringup/          # Launch files
     │   └── launch/
-    │       ├── simulation.launch.py   # Tam sistem başlatıcı
-    │       └── phase1_launch.py       # Faz 1 (otonom — geliştirme aşaması)
+    │       ├── simulation.launch.py   # Full system launcher
+    │       └── phase1_launch.py       # Phase 1 (autonomy — in development)
     │
-    ├── nova_sensors/          # Sensör entegrasyonu (gelecek faz)
-    └── nova_autonomy/         # Otonom kontrol (gelecek faz)
+    ├── nova_sensors/          # Sensor integration (future phase)
+    └── nova_autonomy/         # Autonomous control (future phase)
 ```
 
 ---
 
-## Geliştirme Yol Haritası
+## Development Roadmap
 
-| Faz | Durum | İçerik |
+| Phase | Status | Scope |
 |-----|-------|--------|
-| **Faz 0** | ✅ Tamamlandı | Fizik simülasyonu, thruster konfigürasyonu, teleop |
-| **Faz 1** | 🔄 Devam ediyor | DVL + IMU + basınç sensörü entegrasyonu, PID derinlik/başlık tutma |
-| **Faz 2** | 📋 Planlandı | EKF sensör füzyonu, otonom derinlik/başlık tutma |
-| **Faz 3** | 📋 Planlandı | Waypoint navigasyon, görev planlayıcı, engel algılama |
+| **Phase 0** | ✅ Done | Physics simulation, thruster configuration, teleop |
+| **Phase 1** | 🔄 In progress | DVL + IMU + pressure sensor integration, PID depth/heading hold |
+| **Phase 2** | 📋 Planned | EKF sensor fusion, autonomous depth/heading hold |
+| **Phase 3** | 📋 Planned | Waypoint navigation, mission planner, obstacle detection |
 
 ---
 
-**Geliştirici:** Ahmet Selim İlhan
+**Developer:** Ahmet Selim İlhan

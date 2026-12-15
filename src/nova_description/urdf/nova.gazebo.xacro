@@ -1,17 +1,17 @@
 <?xml version="1.0"?>
 <robot name="nova" xmlns:xacro="http://www.ros.org/wiki/xacro">
 
-  <!-- Araç gövdesi — koyu mavi, sualtı sürükleme kuvveti -->
+  <!-- Vehicle hull — dark blue, underwater drag force -->
   <gazebo reference="base_link">
     <material>Gazebo/Blue</material>
     <mu1>0.1</mu1>
     <mu2>0.1</mu2>
-    <!-- Sualtı lineer ve açısal sönümleme -->
+    <!-- Underwater linear and angular damping -->
     <linearDamping>8.0</linearDamping>
     <angularDamping>15.0</angularDamping>
   </gazebo>
 
-  <!-- Thruster linkleri — gri -->
+  <!-- Thruster links — grey -->
   <xacro:macro name="thruster_gazebo" params="name">
     <gazebo reference="thruster_link_${name}">
       <material>Gazebo/Grey</material>
@@ -29,7 +29,7 @@
   <xacro:thruster_gazebo name="7"/>
   <xacro:thruster_gazebo name="8"/>
 
-  <!-- Wrench topic'ten kuvvet uygulayan plugin (model plugin) -->
+  <!-- Plugin that applies the force from the wrench topic (model plugin) -->
   <gazebo>
     <plugin name="gazebo_ros_force" filename="libgazebo_ros_force.so">
       <ros>
