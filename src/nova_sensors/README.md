@@ -1,3 +1,5 @@
+**English** | [Türkçe](README.tr.md)
+
 # nova_sensors
 
 This package is reserved for adding sensors to the NOVA AUV simulation.

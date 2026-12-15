@@ -1,3 +1,5 @@
+**English** | [Türkçe](README.tr.md)
+
 # NOVA AUV — Underwater Vehicle Simulation Platform
 
 **ROS2 Humble · Gazebo Classic · Ubuntu 22.04**  
