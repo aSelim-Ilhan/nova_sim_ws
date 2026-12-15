@@ -1,10 +1,10 @@
 """
 NOVA AUV Teleop
-  W/S  : ileri / geri
-  A/D  : sol yengeç / sağ yengeç
-  Q/E  : sola dön / sağa dön (yaw)
-  Y/H  : yukarı / aşağı
-  Space: dur
+  W/S  : forward / backward
+  A/D  : strafe left / strafe right
+  Q/E  : turn left / turn right (yaw)
+  Y/H  : up / down
+  Space: stop
 """
 import sys
 import tty
@@ -22,18 +22,18 @@ BANNER = """
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
   NOVA AUV Teleop
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
-  W        : İleri
-  S        : Geri
-  A        : Sol yengeç
-  D        : Sağ yengeç
-  Q        : Sola dön (yaw)
-  E        : Sağa dön (yaw)
-  Y        : Yukarı
-  H        : Aşağı
-  T        : Hız artır
-  G        : Hız azalt
-  Space    : Dur
-  Ctrl+C   : Çıkış
+  W        : Forward
+  S        : Backward
+  A        : Strafe left
+  D        : Strafe right
+  Q        : Turn left (yaw)
+  E        : Turn right (yaw)
+  Y        : Up
+  H        : Down
+  T        : Speed up
+  G        : Slow down
+  Space    : Stop
+  Ctrl+C   : Quit
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 """
 
@@ -54,7 +54,7 @@ class TeleopNode(Node):
     def run(self):
         settings = termios.tcgetattr(sys.stdin)
         speed = SPEED_DEFAULT
-        print(f'  Hız: {speed:.1f} m/s')
+        print(f'  Speed: {speed:.1f} m/s')
         try:
             while rclpy.ok():
                 key = get_key(settings).lower()
@@ -66,30 +66,30 @@ class TeleopNode(Node):
 
                 if key == 't':
                     speed = min(speed + SPEED_STEP, SPEED_MAX)
-                    action = f'Hız artır → {speed:.1f}'
+                    action = f'Speed up → {speed:.1f}'
                 elif key == 'g':
                     speed = max(speed - SPEED_STEP, SPEED_MIN)
-                    action = f'Hız azalt → {speed:.1f}'
+                    action = f'Slow down → {speed:.1f}'
                 elif key == 'w':
-                    twist.linear.x  =  speed; action = 'İleri'
+                    twist.linear.x  =  speed; action = 'Forward'
                 elif key == 's':
-                    twist.linear.x  = -speed; action = 'Geri'
+                    twist.linear.x  = -speed; action = 'Backward'
                 elif key == 'a':
-                    twist.linear.y  =  speed; action = 'Sol yengeç'
+                    twist.linear.y  =  speed; action = 'Strafe left'
                 elif key == 'd':
-                    twist.linear.y  = -speed; action = 'Sağ yengeç'
+                    twist.linear.y  = -speed; action = 'Strafe right'
                 elif key == 'y':
-                    twist.linear.z  =  speed; action = 'Yukarı'
+                    twist.linear.z  =  speed; action = 'Up'
                 elif key == 'h':
-                    twist.linear.z  = -speed; action = 'Aşağı'
+                    twist.linear.z  = -speed; action = 'Down'
                 elif key == 'q':
-                    twist.angular.z =  speed; action = 'Sola dön'
+                    twist.angular.z =  speed; action = 'Turn left'
                 elif key == 'e':
-                    twist.angular.z = -speed; action = 'Sağa dön'
+                    twist.angular.z = -speed; action = 'Turn right'
                 elif key == ' ':
-                    action = 'Dur'
+                    action = 'Stop'
 
-                print(f'\r  {action:<25} [hız: {speed:.1f}]', end='', flush=True)
+                print(f'\r  {action:<25} [speed: {speed:.1f}]', end='', flush=True)
                 self._pub.publish(twist)
         finally:
             termios.tcsetattr(sys.stdin, termios.TCSADRAIN, settings)

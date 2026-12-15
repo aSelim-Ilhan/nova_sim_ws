@@ -20,7 +20,7 @@
       </geometry>
     </collision>
     <inertial>
-      <!-- 15kg, kutu yaklaşımı: 0.625×0.5×0.35m -->
+      <!-- 15 kg, box approximation: 0.625×0.5×0.35 m -->
       <mass value="15.0"/>
       <origin xyz="0 0 0" rpy="0 0 0"/>
       <inertia ixx="0.466" ixy="0.0" ixz="0.0"
@@ -51,8 +51,8 @@
   </xacro:macro>
 
   <!-- ==================== HORIZONTAL THRUSTERS (45°) ==================== -->
-  <!-- Araç: X=ileri, Y=sol, Z=yukarı                                       -->
-  <!-- Boyutlar: ~0.47m uzun, ~0.625m geniş, ~0.35m yüksek                  -->
+  <!-- Vehicle: X=forward, Y=left, Z=up                                     -->
+  <!-- Dimensions: ~0.47 m long, ~0.625 m wide, ~0.35 m high                 -->
   <xacro:thruster name="1" x=" 0.220" y="-0.150" z="-0.025" roll="0" pitch="0" yaw="-2.3562"/>
   <xacro:thruster name="2" x=" 0.220" y=" 0.150" z="-0.025" roll="0" pitch="0" yaw=" 2.3562"/>
   <xacro:thruster name="3" x="-0.220" y=" 0.150" z="-0.025" roll="0" pitch="0" yaw=" 0.7854"/>

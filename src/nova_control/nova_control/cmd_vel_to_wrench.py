@@ -2,7 +2,7 @@ import rclpy
 from rclpy.node import Node
 from geometry_msgs.msg import Twist, Wrench
 
-# Twist linear/angular birimleri → Newton/Nm dönüşüm katsayıları
+# Conversion factors from Twist linear/angular units → Newton/Nm
 FORCE_SCALE  = 20.0   # N   per unit linear velocity command
 TORQUE_SCALE = 3.0    # N·m per unit angular velocity command
 

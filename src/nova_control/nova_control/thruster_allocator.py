@@ -31,16 +31,16 @@ def build_tam(thruster_poses):
 
 
 # Thruster poses: (x, y, z, roll, pitch, yaw) — matches URDF exactly
-# X=ileri, Y=sol, Z=yukarı  |  T1-T4: yatay 45°  |  T5-T8: dikey
+# X=forward, Y=left, Z=up  |  T1-T4: horizontal 45°  |  T5-T8: vertical
 THRUSTER_POSES = [
-    ( 0.220, -0.150, -0.025,  0.0,  0.0,     -2.3562),  # T1 ön-sağ
-    ( 0.220,  0.150, -0.025,  0.0,  0.0,      2.3562),  # T2 ön-sol
-    (-0.220,  0.150, -0.025,  0.0,  0.0,      0.7854),  # T3 arka-sol
-    (-0.220, -0.150, -0.025,  0.0,  0.0,     -0.7854),  # T4 arka-sağ
-    ( 0.100, -0.180,  0.035,  0.0,  1.5708,   0.0   ),  # T5 dikey ön-sağ
-    ( 0.100,  0.180,  0.035,  0.0,  1.5708,   0.0   ),  # T6 dikey ön-sol
-    (-0.100, -0.180,  0.035,  0.0,  1.5708,   0.0   ),  # T7 dikey arka-sağ
-    (-0.100,  0.180,  0.035,  0.0,  1.5708,   0.0   ),  # T8 dikey arka-sol
+    ( 0.220, -0.150, -0.025,  0.0,  0.0,     -2.3562),  # T1 front-right
+    ( 0.220,  0.150, -0.025,  0.0,  0.0,      2.3562),  # T2 front-left
+    (-0.220,  0.150, -0.025,  0.0,  0.0,      0.7854),  # T3 rear-left
+    (-0.220, -0.150, -0.025,  0.0,  0.0,     -0.7854),  # T4 rear-right
+    ( 0.100, -0.180,  0.035,  0.0,  1.5708,   0.0   ),  # T5 vertical front-right
+    ( 0.100,  0.180,  0.035,  0.0,  1.5708,   0.0   ),  # T6 vertical front-left
+    (-0.100, -0.180,  0.035,  0.0,  1.5708,   0.0   ),  # T7 vertical rear-right
+    (-0.100,  0.180,  0.035,  0.0,  1.5708,   0.0   ),  # T8 vertical rear-left
 ]
 
 PWM_NEUTRAL = 1500.0

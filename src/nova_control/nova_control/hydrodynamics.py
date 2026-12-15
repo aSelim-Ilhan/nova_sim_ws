@@ -1,9 +1,9 @@
 """
-Sualtı hidrodinamik sürükleme kuvveti.
+Underwater hydrodynamic drag force.
 F_drag = -0.5 * rho * Cd * A * v * |v|  (quadratic drag)
 
-Gazebo'dan model hızını alır, body frame'de drag hesaplar,
-/nova/gazebo_ros_force topic'ine ekler.
+Reads the model velocity from Gazebo, computes drag in the body frame,
+and adds it to the /nova/gazebo_ros_force topic.
 """
 import math
 import numpy as np
@@ -12,11 +12,11 @@ from rclpy.node import Node
 from geometry_msgs.msg import Wrench
 from gazebo_msgs.srv import GetEntityState
 
-# Su yoğunluğu (tuzlu su)
+# Water density (salt water)
 RHO = 1025.0
 
-# Araç boyutları: 0.625 × 0.5 × 0.35 m
-# Drag katsayısı × kesit alanı her eksen için
+# Vehicle dimensions: 0.625 × 0.5 × 0.35 m
+# Drag coefficient × cross-sectional area for each axis
 # F = 0.5 * RHO * (Cd*A) * v * |v|
 CDA = {
     'x': 0.10 * (0.500 * 0.350),   # surge : Cd=0.10, A=0.175 m²
@@ -32,7 +32,7 @@ HZ       = 50
 
 
 def _quat_to_rot(q):
-    """Quaternion → 3×3 rotasyon matrisi (world→body için transpoz alınır)."""
+    """Quaternion → 3×3 rotation matrix (transpose it for world→body)."""
     x, y, z, w = q.x, q.y, q.z, q.w
     return np.array([
         [1-2*(y*y+z*z),   2*(x*y-w*z),   2*(x*z+w*y)],
@@ -57,7 +57,7 @@ class Hydrodynamics(Node):
 
         self._pub = self.create_publisher(Wrench, '/nova/drag_wrench', 10)
 
-        # Force plugin iki ayrı topic'i toplayamaz — combine edelim
+        # The force plugin cannot sum two separate topics, so we combine them here
         self._thrust_sub = self.create_subscription(
             Wrench, '/control/wrench_cmd', self._thrust_cb, 10)
         self._force_pub = self.create_publisher(
@@ -65,7 +65,7 @@ class Hydrodynamics(Node):
 
         self._thrust = Wrench()
         self._timer  = self.create_timer(1.0 / HZ, self._tick)
-        self.get_logger().info('Hydrodynamics node hazır')
+        self.get_logger().info('Hydrodynamics node ready')
 
     def _thrust_cb(self, msg):
         self._thrust = msg
@@ -91,7 +91,7 @@ class Hydrodynamics(Node):
         v_world = np.array([twist.linear.x,  twist.linear.y,  twist.linear.z])
         w_world = np.array([twist.angular.x, twist.angular.y, twist.angular.z])
 
-        # NaN veya aşırı değerleri filtrele (Gazebo bazen geçersiz state döner)
+        # Filter out NaN or extreme values (Gazebo sometimes returns an invalid state)
         if (not np.all(np.isfinite(v_world)) or not np.all(np.isfinite(w_world))
                 or np.linalg.norm(v_world) > 20.0
                 or np.linalg.norm(w_world) > 50.0):
@@ -101,7 +101,7 @@ class Hydrodynamics(Node):
         if not all(math.isfinite(v) for v in [q.x, q.y, q.z, q.w]):
             return
 
-        # World frame hız → body frame
+        # World-frame velocity → body frame
         R = _quat_to_rot(q)
         if not np.all(np.isfinite(R)):
             return
@@ -125,7 +125,7 @@ class Hydrodynamics(Node):
         thrust_f = np.array([self._thrust.force.x,  self._thrust.force.y,  self._thrust.force.z])
         thrust_t = np.array([self._thrust.torque.x, self._thrust.torque.y, self._thrust.torque.z])
 
-        # Su yüzeyi kısıtı: z > 0 ise aşağı iten restorasyon kuvveti (world frame)
+        # Water surface constraint: if z > 0, apply a downward restoring force (world frame)
         z_pos = pose.position.z
         SURFACE_Z = 5.0
         surface_force_z = -200.0 * max(0.0, z_pos - SURFACE_Z) - 50.0 * max(0.0, v_world[2]) * float(z_pos > SURFACE_Z - 0.5)
